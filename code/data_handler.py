@@ -166,9 +166,7 @@ def remove_arbitrage_violations(
     q,
     verbose=False,
     tol=1e-8,
-    calendar_tol=1e-8,
     min_obs=10,
-    calendar_rule="wide",
 ):
     """
     Convert OTM quotes to calls and filter observations violating the
@@ -178,7 +176,6 @@ def remove_arbitrage_violations(
         1. Price bounds.
         2. Monotonicity in strike (with anchor C(0,T) = S e^{-qT}).
         3. Convexity in strike (including the anchor).
-        4. Calendar spreads: c(y, T) non-decreasing in T, where
            y = K / F_T is forward moneyness.
     """
     S0 = price_underlying
@@ -262,12 +259,11 @@ def remove_arbitrage_violations(
     df = df[in_bound].copy()
 
     # ---------------------------------------------------------
-    # 4. Strike-wise shape + calendar spreads, iterated to a fixed point
+    # 4. Strike-wise shape, iterated to a fixed point
     # ---------------------------------------------------------
     slices = {ex: g.copy() for ex, g in df.groupby("exdate")}
 
     n_shape_removed = n_mono_found = n_conv_found = 0
-    n_calendar_removed = n_maturity_removed = 0
 
     # 4a. strike-wise conditions per maturity
     for ex in list(slices):
@@ -304,7 +300,6 @@ def remove_arbitrage_violations(
         print(f"Removed by slope/convexity:         {n_shape_removed}")
         print(f"  Monotonicity violations found:    {n_mono_found}")
         print(f"  Convexity violations found:       {n_conv_found}")
-        # print(f"Removed by calendar spread:         {n_calendar_removed}")
         print(f"Removed by maturity filter:         {n_maturity_removed}")
         print("----------------------------------")
         print(f"Remaining observations:             {len(call_df)}")
