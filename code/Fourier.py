@@ -1,9 +1,8 @@
 from typing import Literal
 
 import numpy as np
-from scipy.integrate import quad
-
 from option_pricing import put_call_parity
+from scipy.integrate import quad
 
 OptionType = Literal["call", "put"]
 
@@ -82,56 +81,6 @@ class FourierPricer:
         return max(self.K - self.S0, 0.0)
 
     # ---------------------------------------------------------
-    # Probability-integral representation
-    # ---------------------------------------------------------
-
-    def pi1_integrand(self, u: float) -> float:
-        numerator = np.exp(-1j * u * self.k) * self.characteristic_function(u - 1j)
-        expected_stock = self.S0 * np.exp((self.r - self.q) * self.tau)
-        return float(np.real(numerator / (1j * u * expected_stock)))
-
-    def pi2_integrand(self, u: float) -> float:
-        numerator = np.exp(-1j * u * self.k) * self.characteristic_function(u)
-        return float(np.real(numerator / (1j * u)))
-
-    def pi1(self) -> float:
-        return 0.5 + self._integrate(self.pi1_integrand) / np.pi
-
-    def pi2(self) -> float:
-        return 0.5 + self._integrate(self.pi2_integrand) / np.pi
-
-    def probability_call_price(self) -> float:
-        return float(
-            self.S0 * np.exp(-self.q * self.tau) * self.pi1()
-            - self.K * np.exp(-self.r * self.tau) * self.pi2()
-        )
-
-    # ---------------------------------------------------------
-    # Carr-Madan representation
-    # ---------------------------------------------------------
-
-    def carr_madan_integrand(self, u: float, alpha: float) -> float:
-        shifted_u = u - 1j * (alpha + 1.0)
-
-        denominator = alpha**2 + alpha - u**2 + 1j * (2.0 * alpha + 1.0) * u
-
-        psi = (
-            np.exp(-self.r * self.tau)
-            * self.characteristic_function(shifted_u)
-            / denominator
-        )
-
-        return float(np.real(np.exp(-1j * u * self.k) * psi))
-
-    def carr_madan_call_price(self, alpha: float = 1.5) -> float:
-        if alpha <= 0:
-            raise ValueError("alpha must be positive.")
-
-        integral = self._integrate(lambda u: self.carr_madan_integrand(u, alpha))
-
-        return float(np.exp(-alpha * self.k) * integral / np.pi)
-
-    # ---------------------------------------------------------
     # Lewis representation
     # ---------------------------------------------------------
 
@@ -161,18 +110,12 @@ class FourierPricer:
             - np.sqrt(forward * self.K) * np.exp(-self.r * self.tau) * integral / np.pi
         )
 
-    # ---------------------------------------------------------
-    # Public pricing interface
-    # ---------------------------------------------------------
-
     def call_price(self, method: str = "lewis") -> float:
         if self.tau == 0:
             return self._intrinsic_value("call")
 
         methods = {
             "lewis": self.lewis_call_price,
-            "carr_madan": self.carr_madan_call_price,
-            "probability": self.probability_call_price,
         }
 
         if method not in methods:
@@ -209,7 +152,8 @@ def _integration_grid(
     panel_width: float = 10.0,
     nodes_per_panel: int = 16,
 ):
-    """Composite Gauss-Legendre nodes and weights on [0, u_max]."""
+    """Integration grid for Fourier pricing methods."""
+    # should cover what is needed for these methods
     x, w = np.polynomial.legendre.leggauss(nodes_per_panel)
     # Finer panels near 0 resolve the 1/(u^2 + 1/4)-type peaks.
     edges = np.concatenate(
@@ -223,42 +167,6 @@ def _integration_grid(
     u = (0.5 * (right - left)[:, None] * (x[None, :] + 1.0) + left[:, None]).ravel()
     weights = (0.5 * (right - left)[:, None] * w[None, :]).ravel()
     return u, weights
-
-
-def carr_madan_call_prices(
-    model,
-    S0: float,
-    strikes: np.ndarray,
-    T: float,
-    Xt: np.ndarray,
-    alpha: float = 1.5,
-    **grid_kwargs,
-) -> np.ndarray:
-    """
-    Carr-Madan call prices for many strikes with a single maturity.
-
-    The characteristic function does not depend on the strike, so it is
-    evaluated once on a composite Gauss-Legendre grid and reused for every
-    strike. The model is assumed to be priced at t = 0.
-    """
-    if alpha <= 0:
-        raise ValueError("alpha must be positive.")
-
-    log_k = np.log(np.asarray(strikes, dtype=float))
-    u, weights = _integration_grid(**grid_kwargs)
-
-    shifted_u = u - 1j * (alpha + 1.0)
-    denominator = alpha**2 + alpha - u**2 + 1j * (2.0 * alpha + 1.0) * u
-    psi = (
-        np.exp(-model.r * T)
-        * model.characteristic_function(shifted_u, 0.0, T, Xt)
-        / denominator
-    )
-
-    phase = np.exp(-1j * np.outer(log_k, u))
-    integral = np.real(phase * psi[None, :]) @ weights
-
-    return np.exp(-alpha * log_k) * integral / np.pi
 
 
 def lewis_call_prices(
@@ -298,93 +206,7 @@ def lewis_call_prices(
     )
 
 
-def probability_call_prices(
-    model,
-    S0: float,
-    strikes: np.ndarray,
-    T: float,
-    Xt: np.ndarray,
-    **grid_kwargs,
-) -> np.ndarray:
-    """Probability-representation (P1/P2) call prices for many strikes."""
-    strikes = np.asarray(strikes, dtype=float)
-    forward = S0 * np.exp((model.r - model.q) * T)
-    u, weights = _integration_grid(**grid_kwargs)
-
-    phase = np.exp(-1j * np.outer(np.log(strikes), u))
-    f1 = model.characteristic_function(u - 1j, 0.0, T, Xt) / (1j * u * forward)
-    f2 = model.characteristic_function(u, 0.0, T, Xt) / (1j * u)
-
-    pi1 = 0.5 + (np.real(phase * f1[None, :]) @ weights) / np.pi
-    pi2 = 0.5 + (np.real(phase * f2[None, :]) @ weights) / np.pi
-
-    return S0 * np.exp(-model.q * T) * pi1 - strikes * np.exp(-model.r * T) * pi2
-
-
 PRICERS = {
-    "carr_madan": carr_madan_call_prices,
     "lewis": lewis_call_prices,
-    "probability": probability_call_prices,
     "put_call_parity": put_call_parity,
 }
-
-
-if __name__ == "__main__":
-
-    # price a five options using all three methods and compare the results
-    from Models.SVJJ import PARAMETER_NAMES, SVJJModel
-
-    r = 0.05
-    q = 0.02
-
-    params = {
-        "lmbda": 0.5,
-        "rho": -0.2,
-        "vbar": 0.04,
-        "kappa_v": 0.5,
-        "sigma_v": 0.2,
-        "mu_s": -0.1,
-        "sigma": 0.2,
-        "rho_j": -0.5,
-        "mu_v": 0.2,
-    }
-    V0 = 0.04
-    S0 = 100.0
-    T = 0.5
-
-    model = SVJJModel(r=r, q=q, **params)
-
-    strikes = np.array([80, 90, 95, 100, 105, 110, 120])
-
-    Xt = np.array([np.log(S0), V0])
-
-    results = {}
-
-    methods = ["lewis", "carr_madan", "probability"]
-    for method in methods:
-        results[method] = PRICERS[method](
-            model,
-            S0,
-            strikes,
-            T,
-            Xt,
-        )
-
-    print("Comparison of Fourier pricing methods")
-    print("--------------------------------------")
-
-    for i, K in enumerate(strikes):
-        print(f"\nStrike: {K}")
-
-        for method in methods:
-            print(f"{method:12s}: " f"{results[method][i]:.10f}")
-
-        print(
-            "Lewis-Carr-Madan difference:",
-            f"{abs(results['lewis'][i] - results['carr_madan'][i]):.3e}",
-        )
-
-        print(
-            "Lewis-Probability difference:",
-            f"{abs(results['lewis'][i] - results['probability'][i]):.3e}",
-        )
