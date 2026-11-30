@@ -1,7 +1,6 @@
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-
 from data_handler import load_data
 from Fourier import PRICERS
 from Models.Heston import PARAMETER_NAMES as HESTON_PARAMETER_NAMES
@@ -21,6 +20,7 @@ from Visual.utils import (
 SVJJ_PARAMETER_FILE = "calibrated_svjj_parameters.csv"
 SVJ_PARAMETER_FILE = "calibrated_svj_parameters.csv"
 HESTON_PARAMETER_FILE = "calibrated_heston_parameters.csv"
+
 # The calibrated initial variance V0 is stored as the last parameter.
 SVJJ_CALIBRATION_PARAMETER_NAMES = list(SVJJ_PARAMETER_NAMES) + ["V0"]
 SVJ_CALIBRATION_PARAMETER_NAMES = list(SVJ_PARAMETER_NAMES) + ["V0"]
