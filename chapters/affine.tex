@@ -1,9 +1,7 @@
 \chapter{AJD-models, the Extended Transform \& Fourier Pricing}
 \label{ch:affine}
 
-In this chapter we introduce the affine-jump-diffusion (AJD) model, for this purpose we follow
-\parencite{Duffie2000}, which provides a general framework for the transform analysis of affine
-jump-diffusions.
+In this chapter we introduce the affine jump-diffusion (AJD) model, following \parencite{Duffie2000}, which provides a general framework for the analysis of AJDs.
 
 Consider a filtered probability space $(\Omega, \F, (\F_t)_{t \ge 0}, \P)$ satisfying the usual
 conditions. Suppose $X = (X_t)_{t\ge 0}$ is an $n$-dimensional $\F_t$-Markov process with state
@@ -18,8 +16,7 @@ $\lambda: D \to \R_{\ge 0}$.
 
 Assume that $X_0$ is \emph{known}\footnote{In the sense that its distribution is degenerate at a known value $x_0$, i.e. $X_0=x_0$ is deterministic and known.}.
 Let $R: D \to \R$ denote the short rate. The AJD model assumes that $\mu$, $\sigma \sigma^{\top }$,
-$\lambda$ and $R$ are affine with their dependence determined by the coefficients $(K, H, l, \rho)$
-defined by
+$\lambda$ and $R$ are affine and determined by the coefficients $(K, H, l, \rho)$ defined by
 \begin{itemize}
 \item $\mu(x) = K_0 + K_1 x$, for $K = (K_0, K_1) \in \R^{n}\times \R^{n \times n}$.  
 \item $(\sigma(x) \sigma(x)^{\top })_{ij} = (H_0)_{ij} + (H_1)_{ij} \cdot x$,  
@@ -29,11 +26,10 @@ defined by
 \end{itemize}
 \begin{note}[(Model admissability)]
     Note that not every combination of affine coefficients produces a valid process on $D$. 
-    For instance, the diffusion covariance must remain positive semidefinite in order to ensure
-    non-negative variance.
+    For instance, the diffusion covariance must remain positive semidefinite to ensure
+    a positive variance.
 \end{note}
-
-Furthermore, for $c \in \C^{n}$ we define the \emph{jump transform} by
+For $c \in \C^{n}$ define the \emph{jump transform} by
 \begin{equation}
   \theta(c) = \int_{\R^{n}}
   \ee^{c \cdot z}\d \nu(z)
@@ -49,17 +45,17 @@ distribution of the jump-sizes. Indeed, for any $u \in \R^n$, set $c = iu$ then
 where $\phi_\nu$ denotes the characteristic function of $\nu$. Since a probability measure is
 uniquely determined by its characteristic function, the jump transform uniquely determines $\nu$.
 
-A \emph{characteristic} is a tuple containing the coefficients of $X$ as well as the short rate $R$,
-that is, $\chi = (K, H, l, \theta, \rho)$. Given an initial condition $X_0$ a characteristic
-completely determines the distribution of $X$ as well as the effects of discounting. Thus, $\chi$
-also specifies a transform (when well-defined) of $X_T$ conditional on $\F_t$ for $t \le T$ given
-by:
+A \emph{characteristic} is defined as a tuple containing the coefficients of $X$ as well as the
+short rate $R$, i.e. $\chi = (K, H, l, \theta, \rho)$.
+Given an initial condition $X_0$ a characteristic determines the distribution of $X$ and the effects
+of discounting. Hence, $\chi$ also specifies a transform (when well-defined) of $X_T$ for $t \le T$
+given by:
 \begin{align*} 
   \psi^{\chi}: \C^{n} \times D \times  \R_{\ge 0}^{2} &\to  \C,\\
   (u, X_t, t, T) &\mapsto  \E^{\chi}_t\left[ \ee^{-\int_{t}^{T} R(X_s) \d s}\ee^{u \cdot X_T} \right]
 .\end{align*}
-Where $\E^{\chi}_t = \E^{\chi}[\cdot \mid \F_t]$ denotes the expectation under the distribution of
-$X$ determined by $\chi$ conditional on $\F_t$. \parencite{Duffie2000} shows the following theorem:
+Where $\E^{\chi}_t = \E^{\chi}[\cdot \mid \F_t]$ is the expectation under the distribution of $X$
+determined by $\chi$ conditional on $\F_t$. \parencite{Duffie2000} shows the following theorem:
 \begin{theorem}
   \label{th:ajd-cf-sol}
   Assume the characteristic $\chi$ is \emph{well-behaved} at $(u,T) \in \C^{n} \times \R_{\ge 0}$
@@ -70,7 +66,7 @@ $X$ determined by $\chi$ conditional on $\F_t$. \parencite{Duffie2000} shows the
   ,\]
  where $\alpha$ and $\beta$ are the unique solutions to the complex-valued ODEs:
   \begin{align*} 
-    \frac{\partial \beta}{\partial t} (t) &= \rho_1 - K_1^{\top }\beta(t) - \frac{1}{2} H_1 \beta(t)
+    \frac{\partial \beta}{\partial t} (t) &= \rho_1 - K_1^{\top }\beta(t) - \beta(t)^{\top }\frac{1}{2} H_1 \beta(t)
     - l_1 (\theta(\beta(t)) - 1)\\
     \frac{\partial \alpha}{\partial t} (t) &=  \rho_0 - K_0 \cdot \beta(t) - \frac{1}{2}
     \beta(t)^{\top }H_0 \beta(t) - l_0(\theta(\beta(t)) -1)
@@ -81,7 +77,7 @@ $X$ determined by $\chi$ conditional on $\F_t$. \parencite{Duffie2000} shows the
   We use the original notation from \parencite{Duffie2000}, even though the tensor product
    is not well defined. One should interpret these products as
   \[
-    \underbrace{H_1}_{n\times n \times n} \underbrace{\beta(t)}_{n \times 1 } =  
+    \underbrace{\beta(t)^{\top }}_{1\times n } \underbrace{H_1}_{n\times n \times n} \underbrace{\beta(t)}_{n \times 1 } =  
     \begin{pmatrix}
       \beta^\top H_{1,1}\beta\\
       \vdots\\
@@ -89,45 +85,44 @@ $X$ determined by $\chi$ conditional on $\F_t$. \parencite{Duffie2000} shows the
     \end{pmatrix}.
   \]
 \end{remark}
-The affine transform formula is particularly useful as it provides a tractable representation of the
+The affine transform formula above is useful since it provides a tractable representation of the
 extended transform through a system of ODEs. As discussed in \Cref{ch:intro}, the extended transform
 has several applications. In particular, we can obtain the characteristic function of $X_T$, this
-allows us to apply Fourier-based methods for derivative pricing, which the topic of the next
+allows us to apply Fourier-based methods for derivative pricing, which is the topic of the next
 section.
 
 \section{Fourier Pricing}
 \label{sec:fourier}
 
-For this section we follow \parencite{Schmelzle2010} and provide a short introduction to
-Fourier-based methods for derivative pricing.
+For this section we follow \parencite{Schmelzle2010} and provide an introduction to
+Fourier-based methods for pricing options.
 
 The theory of Fourier pricing and characteristic functions is rich, but due to scope, we introduce
 only the absolutely necessary Fourier inversion results and derive the Lewis pricing formula, which
-will subsequently be used to price European options under the affine models introduced in the
-previous section. We refer to \parencite{Schmelzle2010}, for a more complete treatment of the
-subject.
+we will use later to price European options in the AJD models. We refer to
+\parencite{Schmelzle2010}, for a more complete treatment of the area.
 
-The central idea is to express the price of a European derivative in terms of the characteristic
-function of the underlying asset price. Thus, avoiding the need of an explicit density, since
-densities can be difficult to pin down for models with complicated dynamics. 
+The main idea is to express the price of a European options in terms of the characteristic
+function of the underlying asset. Thus, avoiding the need of an explicit density, as densities can
+be difficult to determine for models with complex dynamics. 
 
 Recall that the characteristic function uniquely determines the distribution of a random
-variable $X$. This relationship is formalized by the \emph{Inversion Theorem}, which allows
-the distribution function to be recovered from its characteristic function:
+variable $X$. This is formalized by the \emph{Inversion Theorem}, which allows the distribution
+to be recovered from its characteristic function:
 \[
   F_X(x) = \frac{1}{2} - \frac{1}{2\pi} \int_{\R}
   \frac{\ee^{-\ii u x}\phi_X(u)}{\ii u} \d u
   = \frac{1}{2} - \frac{1}{\pi} \int_0^\infty
   \re\left( \frac{\ee^{-\ii u x}\phi_X(u)}{\ii u} \right) \d u.
 \]
-If $X$ admits a density $f_X$, it can similarly be recovered through Fourier inversion:
+If $X$ has a density $f_X$, it can also be recovered through Fourier inversion:
 \begin{equation}
   f_X(x) = \frac{1}{2\pi} \int_{\R} \ee^{-\ii u x}\phi_X(u) \d u
   = \frac{1}{\pi} \int_0^\infty
   \re\left( \ee^{-\ii u x}\phi_X(u) \right) \d u
   \label{eq:inv-ft}
 .\end{equation}
-Here, the first equality in \Cref{eq:inv-ft} is the \emph{inverse Fourier transform}.
+Here, the first equality in \Cref{eq:inv-ft} is known as the \emph{inverse Fourier transform}.
 
 To extend Fourier inversion to complex arguments, we introduce the \emph{strip of regularity}
 of $X$, defined as
@@ -147,27 +142,28 @@ $z_r,z_i \in \R$, the corresponding generalized inverse Fourier transform is giv
 \subsection{The Lewis approach to Pricing}
 \label{ssec:lewis}
 Let $\phi_T(z)$ denote the generalized characteristic function of the log-price $X_T = \log S_T$ at
-maturity $T$, and let $q(x)$ denote its probability density function. Consider a European claim with
+maturity $T$, and let $q(x)$ denote its density. Consider a European claim with
 payoff $w(X_T)$, where $w$ is expressed as a function of the log-price. Assume that there exists
 $z_i \in \R$ such that
 \[
-  z = z_r + \ii z_i \in \mathcal{S}_w \cap \overline{\mathcal{S}_X},
+  z = z_r + \ii z_i \in \mathcal{S}_w \cap \overline{\mathcal{S}_X}.
 \]
-where $\mathcal{S}_w$ denotes the strip of regularity of the generalized Fourier transform
+Here $\mathcal{S}_w$ denotes the strip of regularity of the generalized Fourier transform
 $\hat{w}(z)$ of the payoff function, and
 \[
   \overline{\mathcal{S}_X}
   = \{z \in \C \mid \overline{z} \in \mathcal{S}_X\}
 \]
-is the conjugate strip of the generalized characteristic function.
+denotes the conjugate strip of the generalized characteristic function.
 
 Under these assumptions, the time-zero price $V(S_0)$ of the claim is given by
-\begin{align*}
+\begin{align}
   V(S_0)&= \ee^{-rT}\E[w(X_T)] = \ee^{-rT}\int_\R w(x)q(x) \d x 
-  = \ee^{-rT}\frac{1}{2\pi} \int_\R \int_\R \ee^{-\ii z x}\hat{w}(z)q(x) \d x \d z_r \\
+  = \ee^{-rT}\frac{1}{2\pi} \int_\R \int_\R \ee^{-\ii z x}\hat{w}(z)q(x) \d x \d z_r \notag\\
         &=\ee^{-rT} \frac{1}{2\pi} \int_\R \phi_T(-z)\hat{w}(z) \d z_r.
-\end{align*}
-Here, we have used Fourier inversion to express the payoff function in terms of its generalized
+        \label{eq:gen-four-price}
+\end{align}
+Where we used Fourier inversion to express the payoff function in terms of its generalized
 Fourier transform, and interchanged the order of integration by Fubini's Theorem. The final equality
 follows from the definition of the generalized characteristic function, since
 \[
@@ -178,9 +174,8 @@ chosen integration line. This leads us to the following propostion:
 \begin{proposition}[Generalized Fourier transform of a call option]
   \label{prop:gen-ft-call}
   Let $r$ and $q$ denote the constant risk-free interest rate and
-  continuous dividend yield, respectively. For
-  $z=(z_r+\ii z_i)\in\overline{\mathcal{S}_X}\cap\mathcal{S}_w$,
-  where $0<z_i<1$, the price of a European call option is given by
+  continuous dividend yield, respectively.  For $z=(z_r+\ii z_i)$, where $0<z_i<1$, the price of a
+  European call option on the asset $S_t$ with strike $K$ and maturity $T$ is given by
   \begin{equation}
     C(S_0,K,T)
     = S_0\ee^{-qT}
@@ -191,7 +186,7 @@ chosen integration line. This leads us to the following propostion:
   \end{equation}
 \end{proposition}
 \begin{proof}
-  Let $z=z_r+\ii z_i$ with $z_i\in(0,1)$. The payoff of a covered call is
+  Let $z=z_r+\ii z_i \in  \C$. The payoff of a covered call is
   $w(X_T)=\min\{\ee^{X_T},K\}$. Its generalized Fourier transform is
   \begin{align*}
     \hat{w}(z)
@@ -201,13 +196,13 @@ chosen integration line. This leads us to the following propostion:
     = \frac{K^{\ii z+1}}{\ii z+1} -\frac{K^{\ii z+1}}{\ii z}\\
     &= \frac{K^{\ii z+1}}{z^2-\ii z}.
   \end{align*}
-  The integrals converge since $z_i\in(0,1)$:
+  The integrals converge when $z_i\in(0,1)$, indeed:
   \begin{itemize}
   \item the first integral converges at $-\infty$ when $z_i<1$, 
   \item the second converges at $+\infty$ when $z_i>0$.
   \end{itemize}
-  In particular, $\{ z \in \C\mid  0 < \im(z)< 1 \}\in \mathcal{S}_w$. Under the risk-neutral
-  measure $\Q$, the discounted total-return process $\ee^{-(r-q)t}S_t$ is a martingale. Thus,
+  In particular, $\{ z \in \C\mid  0 < \im(z)< 1 \} = \mathcal{S}_w$. Under the risk-neutral
+  measure $\Q$, the discounted process $\ee^{-(r-q)t}S_t$ is a martingale. Thus,
   \[
     \E^\Q[\ee^{X_T}]=\E^\Q[S_T]
     = S_0\ee^{(r-q)T}<\infty.
@@ -218,17 +213,15 @@ chosen integration line. This leads us to the following propostion:
     =\E^\Q[S_T^\alpha]
     \leq 1+\E^\Q[S_T]<\infty.
   \]
-  which implies that $z \in \mathcal{S}_X.$ Furthermore, the generalized characteristic function
-  satisfies
+  showing that $\{  z \in \C \mid  0 < \im(z) < 1\} \subseteq \mathcal{S}_X.$ Furthermore, for $z
+  \in \mathcal{S}_w$, the generalized characteristic function satisfies
   \[
-  \phi_T(-z)=\overline{\phi_T}(\overline{z}),
+  \phi_T(-z)=\overline{\phi_T}(\overline{z}).
   \]
-  which implies that $\phi_T(-z)$ is well-defined for
-  $z\in\overline{\mathcal{S}_X}$.  Since $z$ was arbitrary we conclude $\{ (z_r + \ii z_i) \in \C
-  \mid  0 < z_i < 1\} \subseteq \overline{\mathcal{S}_X} \cap  \mathcal{S}_w$. 
-
-  Applying the generalized Fourier pricing formula, the price
-  of the covered call is
+  Thus, $\phi_T(-z)$ is well-defined and we conclude that $\{z \in \C \mid  0 < \im(z) < 1\}
+  =\overline{\mathcal{S}_X} \cap  \mathcal{S}_w$. Consequently, for this set, we can apply the
+ generalized Fourier pricing formula from \Cref{eq:gen-four-price}, to get price of the covered
+ call: 
   \[
     V_{\mathrm{cc}}(S_0,K,T)
     =\frac{\ee^{-rT}}{2\pi}
@@ -244,21 +237,24 @@ chosen integration line. This leads us to the following propostion:
     \begin{aligned}
       C(S_0,K,T)
       &=\ee^{-rT}\E^\Q[S_T]
-        -V_{\mathrm{cc}}(S_0,K,T)\\
-      &=S_0\ee^{-qT}
+        -V_{\mathrm{cc}}(S_0,K,T)
+     =S_0\ee^{-qT}
         -\frac{\ee^{-rT}}{2\pi}
         \int_{\R}\phi_T(-z)
         \frac{K^{\ii z+1}}{z^2-\ii z}\d z_r,
     \end{aligned}
   \]
-  which establishes the result.
+  which completes the proof.
   \qed
 \end{proof}
-Let $\phi_{T}^{0}$ be the characteristic function of the standardized log-price, $X_T - X_0 = \log
-\frac{S_T}{S_0 \ee^{rT}}$ at maturity. Then the \Cref{prop:gen-ft-call} yields to Lewis formula: 
+If we define $\phi_{T}^{0}$ as the characteristic function of the standardized log-price, $X_T - X_0
+= \log \frac{S_T}{S_0 \ee^{(r-q)T}}$ at maturity, then we get the Lewis formula. Since the proof is
+mostly an application of \Cref{prop:gen-ft-call} it is moved to Appendix \ref{app:proof-lewis}.
 \begin{theorem}[Lewis formula \parencite{Lewis2001}]
-  The price of a European call option on the asset $S_t$ with strike
-  $K$ and maturity $T$ is given by
+  \label{thrm:lewis-formula}
+  Let $r$ and $q$ denote the constant risk-free interest rate and
+  continuous dividend yield, respectively.  For $z=(z_r+\ii z_i)$, where $0<z_i<1$, the price of a
+  European call option on the asset $S_t$ with strike $K$ and maturity $T$ is given by
   \[
     C(S_0,K,T)
     = S_0\ee^{-qT}
@@ -287,67 +283,4 @@ Let $\phi_{T}^{0}$ be the characteristic function of the standardized log-price,
     \frac{1}{u^2+\frac{1}{4}}\d u.
   \]
 \end{theorem}
-
-\begin{proof}
-  Since $\log S_T=\log S_0+(r-q)T+X_T^0,$ the generalized characteristic function of the log-price
-  satisfies
-  \[
-    \phi_T(-z)
-    =\ee^{-\ii z(\log S_0+(r-q)T)}\phi_T^0(-z).
-  \]
-  Substituting this expression into the generalized Fourier pricing formula for a call option in
-  \Cref{eq:gen-ft-call}, we obtain
-  \begin{align*}
-    C(S_0,K,T)
-    &=S_0\ee^{-qT}
-    -\frac{\ee^{-rT}}{2\pi}
-    \int_{\R}
-    \phi_T(-z)
-    \frac{K^{\ii z+1}}{z^2-\ii z}\d z_r\\
-    &=S_0\ee^{-qT}
-    -\frac{K\ee^{-rT}}{2\pi}
-    \int_{\R}
-    \ee^{-\ii zk}\phi_T^0(-z)
-    \frac{1}{z^2-\ii z}\d z_r,
-  \end{align*}
-  where $k=\log\left(\frac{S_0}{K}\right)+(r-q)T.$ 
-
-  To obtain the second representation, choose $z_i=\frac{1}{2}$ and write $z=u+\frac{\ii}{2}$. Then
-  \[
-    z^2-\ii z
-    =\left(u+\frac{\ii}{2}\right)^2
-      -\ii\left(u+\frac{\ii}{2}\right)
-    =u^2+\frac{1}{4}.
-  \]
-  Furthermore, $\ee^{-\ii zk} =\ee^{-\ii uk}\ee^{k/2}.$ Consequently,
-  \[
-    C(S_0,K,T)
-    =S_0\ee^{-qT}
-    -\frac{K\ee^{-rT}\ee^{k/2}}{2\pi}
-    \int_{\R}
-    \ee^{-\ii uk}
-    \phi_T^0\left(-u-\frac{\ii}{2}\right)
-    \frac{1}{u^2+\frac{1}{4}}\d u.
-  \]
-  Since
-  \[
-    K\ee^{-rT}\ee^{k/2}
-    =\sqrt{S_0K}\ee^{-\frac{(r+q)T}{2}},
-  \]
-  and the integrand at $-u$ is the complex conjugate of the
-  integrand at $u$, we obtain
-  \[
-    C(S_0,K,T)
-    =S_0\ee^{-qT}
-    -\frac{\sqrt{S_0K}\ee^{-\frac{(r+q)T}{2}}}{\pi}
-    \int_0^\infty
-    \re\left[
-      \ee^{-\ii uk}
-      \phi_T^0\left(-u-\frac{\ii}{2}\right)
-    \right]
-    \frac{1}{u^2+\frac{1}{4}}\d u.
-  \]
-  Which completes the proof of Lewis formula
-  \qed
-\end{proof}
 

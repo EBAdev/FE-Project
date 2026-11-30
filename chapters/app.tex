@@ -101,32 +101,75 @@ $\sigma_v$ & $0.4748$  & $\mu_s$  & $0.0227$ \\
 \end{table}
 
 
+
 \global\def\lastproofcolor{formulabordercolor}
 \chapter{Proofs}
-\section{Proof of \texorpdfstring{\Cref{prop:svjj-mg-cond}}{SVJJ MG Cond}}
-\label{app:proof-mg-cond}
-  By the Itô product rule, the dynamics of $M_t$ are:
+\section{Proof of \texorpdfstring{\Cref{thrm:lewis-formula}}{Lewis formula}}
+\label{app:proof-lewis}
+\begin{proof}
+  Since $\log S_T=\log S_0+(r-q)T+X_T^0,$ the generalized characteristic function of the log-price
+  satisfies
   \[
-    \frac{\d M_t}{M_{t-}} = -\overline{\mu}\lambda\d t +\sqrt{V_t}\d B_t +(\ee^{J^S}-1)\d N_t.
+    \phi_T(-z)
+    =\ee^{-\ii z(\log S_0+(r-q)T)}\phi_T^0(-z)
   \]
-  Since the jumps are driven by a marked Poisson process, their expected contribution to the drift
-  per unit of time is, the expected contribution from the jumps per unit of time, i.e.
-  $\lambda\E[\ee^{J^S}-1]\d t$. The drift of $M_t$ is therefore $\lambda(
-  \mathbb{E}[\ee^{J^S}-1]-\overline{\mu})\d t.$ Under $\Q$ the discounted stock price is a
-  martingale, hence the martingale condition implies
-  \[ 
-    \overline{\mu}=\mathbb{E}[\ee^{J^S}-1].
-  \]
-  Using the conditional distribution of $J^S$, we obtain
+  Substituting this expression into the generalized Fourier pricing formula for a call option in
+  \Cref{eq:gen-ft-call}, we obtain
+  \begin{align*}
+    C(S_0,K,T)
+    &=S_0\ee^{-qT}
+    -\frac{\ee^{-rT}}{2\pi}
+    \int_{\R}
+    \ee^{-\ii z(\log S_0+(r-q)T)}\phi_T^0(-z)
+    \frac{K^{\ii z+1}}{z^2-\ii z}\d z_r\\
+    &=S_0\ee^{-qT}
+    -\frac{K\ee^{-rT}}{2\pi}
+    \int_{\R}
+    \ee^{-\ii zk}\phi_T^0(-z)
+    \frac{1}{z^2-\ii z}\d z_r,
+  \end{align*}
+  where $k=\log\left(\frac{S_0}{K}\right)+(r-q)T,$  and $z \in  \{  z \in \C \mid  0 < \im(z) <
+  1\}$.
+
+  To obtain the second representation, choose $z_i=\frac{1}{2}$ and write $z=u+\frac{\ii}{2}$. Then
   \[
-    \mathbb{E}[\ee^{J^S}]
-    =\mathbb{E}\left[ \mathbb{E}[\ee^{J^S}\mid J^V] \right]
-    =\ee^{\mu_s+\frac{1}{2}\sigma^2} \mathbb{E}[\ee^{\rho_jJ^V}]
-    =\frac{\ee^{\mu_s+\frac{1}{2}\sigma^2}} {1-\rho_j\mu_v},
+    z^2-\ii z
+    =\left(u+\frac{\ii}{2}\right)^2
+    -\ii\left(u+\frac{\ii}{2}\right)
+    =u^2+\frac{1}{4}.
   \]
-  where the last equality uses the moment generating function of $J^{V} \sim \exp(\mu_v)$.
-  Subtracting one gives the stated result.
-\qed
+  Furthermore, $\ee^{-\ii zk} =\ee^{-\ii uk}\ee^{k/2}.$ Consequently,
+  \[
+    C(S_0,K,T)
+    =S_0\ee^{-qT}
+    -\frac{K\ee^{-rT}\ee^{k/2}}{2\pi}
+    \int_{\R}
+    \ee^{-\ii uk}
+    \phi_T^0\left(-u-\frac{\ii}{2}\right)
+    \frac{1}{u^2+\frac{1}{4}}\d u.
+  \]
+  Since
+  \[
+    K\ee^{-rT}\ee^{k/2}
+    =\sqrt{S_0K}\ee^{-\frac{(r+q)T}{2}},
+  \]
+  and the integrand at $-u$ is the complex conjugate of the
+  integrand at $u$, we obtain
+  \[
+    C(S_0,K,T)
+    =S_0\ee^{-qT}
+    -\frac{\sqrt{S_0K}\ee^{-\frac{(r+q)T}{2}}}{\pi}
+    \int_0^\infty
+    \re\left[
+      \ee^{-\ii uk}
+      \phi_T^0\left(-u-\frac{\ii}{2}\right)
+    \right]
+    \frac{1}{u^2+\frac{1}{4}}\d u.
+  \]
+  Which completes the proof of Lewis formula
+  \qed
+\end{proof}
+
 \section{Proof of \texorpdfstring{\Cref{lem:svjj-jump-trans}}{SVJJ Jump transform}}
 \label{app:proof-jump-trans}
 By definition, the jump transform is
@@ -145,4 +188,20 @@ Since $J^V\sim\exp(\mu_v)$, its moment-generating function gives
 \]
 Combining these expressions yields \eqref{eq:svjj-jump-trans}. 
 \qed
+
+
+\chapter{Visualizations}
+\label{app:visualizations}
+\begin{figure}[H]
+\centering
+    \includegraphics[width=0.8\linewidth]{figures/iv-smile-medium1.png}
+    \caption{IV smile for a medium-short maturity}
+\end{figure}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\linewidth]{figures/iv-smile-medium2.png}
+    \caption{IV smile for a medium-long maturity}
+\end{figure}
+
+
 

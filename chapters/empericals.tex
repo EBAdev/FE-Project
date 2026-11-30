@@ -6,9 +6,9 @@ the SPX closed at 3094.04 USD. The data processing follows \parencite{FEdatahand
 \parencite{Kokholm2016}. After removing options with zero bid/ask price, negative strike/maturity
 the dataset contains 3,665 observations across 12 different maturities.
 
-Before filtering the data, we infer the dividend yield $q$ and the continuously compounded spot
-rates $r_{T_i}$, $i=1,\ldots,12$. Following \parencite{FEdatahandling}, these are estimated by
-solving the least-squares problem
+Before filtering the data, we infer the dividend yield $q$ and the spot rates $r_{T_i}$,
+$i=1,\ldots,12$. Following \parencite{FEdatahandling}, these are estimated by solving the
+least-squares problem
 \[
   \underset{\{ q \}\cup \{r_{T_i}\}_{i=1}^{12}}{\argmin}
 \sum_{i=1}^{12}\sum_{j=1}^{10}
@@ -68,10 +68,9 @@ the widest bid-ask spread.
 
 An outline of how much data was removed in each step of the filering process is available in
 \Cref{tab:option-filtering}, the inferred dividend yield and interest rates are available in
-\Cref{tab:inferred_r_q} of \Cref{app:calibration-tables}.
+\Cref{tab:inferred_r_q} of Appendix \ref{app:calibration-tables}.
 The data processing is implemented in \verb|data_handler.py|. Model implementations live in the
-\verb|Models/*.py|, directory, and Fourier pricers are in \verb|Fourier.py|. Note that the code
-implements other Fourier pricers than just the Lewis formular discussed in \Cref{ch:affine}
+\verb|Models/*.py|, directory, and Fourier pricer is in \verb|Fourier.py|.
 
 \section{Calibration}
 \label{sec:calibration}
@@ -108,10 +107,10 @@ During calibration we have explored three types of weight schemes,
 \item[Vega:] $w_{ij} =(\text{BS Vega}_{ij})^{-1}$. Each observation is weighted by the
   Black-Scholes Vega.
 \end{description}
-The calibration results are reported in \Cref{tab:calibration-weightsheme} of
-\Cref{app:calibration-tables}. The Vega-weighted
-objective seems to provide the best overall fit in implied volatility for all three models. We
-therefore use Vega weighting as the primary calibration objective, for the continued analysis.
+The calibration results are reported in \Cref{tab:calibration-weightsheme} of Appendix
+\ref{app:calibration-tables}. The Vega-weighted objective seems to provide the best overall fit in
+implied volatility for all three models. We therefore use Vega weighting as the primary calibration
+objective, for the continued analysis.
 
 An interesting observation is that SVJJ doesn't outperform the simpler models in all cases. 
 In particular, under bid-ask weighting, SVJJ produces a worse IV fit than
@@ -120,30 +119,30 @@ increased model complexity doesn't always imply improved calibration.
 \Cref{fig:iv-smile-short,fig:iv-smile-long} compares the calibrated implied volatility smiles for
 the shortest and longest maturities. All three models capture the general shape of the smiles,
 particularly close to the ATM region. 
-However, towards the wings we see substantial deviations from market implied volatilities for all
-three models. For the shortest maturity, the models with jumps appear to capture the downside skew
-better than Heston, which underestimates the implied volatility in the left wing. 
+However, far ITM we see substantial deviations from market implied volatilities for all
+three models. For the shortest maturity, the models with jumps appear to capture the surface better
+than Heston, which underestimates the implied volatility especially far ITM.
 For the longest maturity, the differences between the models are less pronounced, and all three
 exhibit similar deviations in the extreme wings. Overall, the additional variance-jump component in
-SVJJ does not appear to provide a consistent improvement over SVJ, despite the increased model
+SVJJ does not appear to provide a substantial improvement over SVJ, despite the increased model
 flexibility.
-
 \begin{figure}[htbp]
 \centering
     \includegraphics[width=0.8\linewidth]{figures/iv-smile-short.png}
     \caption{Shortest maturity available}
     \label{fig:iv-smile-short}
 \end{figure}
-
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.8\linewidth]{figures/iv-smile-long.png}
   \caption{Longest maturity available}
   \label{fig:iv-smile-long}
 \end{figure}
+For completeness, two other smiles at medium-short and medium-long maturities are available in
+Appendix \ref{app:visualizations}
 
 We finally make a comment on the calibrated SVJJ parameters, which are available in
-\Cref{tab:svjj-params} of \Cref{app:calibration-tables}. No parameter lies at its bound, and the
+\Cref{tab:svjj-params} of Appendix \ref{app:calibration-tables}. No parameter lies at its bound, and the
 optimiser terminated with a first-order optimality of $9.7\times 10^{-6}$.
 
 The strongly negative correlation $\rho=-0.84$ corresponds to the leverage effect, negative price

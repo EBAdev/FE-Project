@@ -2,9 +2,7 @@
 \label{ch:svjj}
 
 In this chapter, we introduce a particularly tractable example of an affine jump-diffusion (AJD)
-model, also considered by \textcite{Duffie2000}. The model describes the joint dynamics of a
-stock price and its stochastic variance, allowing for simultaneous jumps in both processes known as
-the SVJJ model.
+model, also considered by \parencite{Duffie2000}, known as the SVJJ model.
 
 Let $S_t$ be the price of a stock and $V_t$ its instantaneous variance process. We assume that their
 dynamics under the risk-neutral measure $\Q$ are given by:
@@ -18,27 +16,49 @@ is a Poisson process with constant arrival intensity $\lambda\geq 0$. At each ju
 independent jump size $Z=(J^S,J^V)^\top$ is drawn from a fixed distribution $\nu$ on
 $\mathbb{R}^2$.
 
-The jump components $(J^S,J^V)$ describe simultaneous jumps in the log-price and variance, with
-their joint distribution specified by
+The jump components $(J^S,J^V)$ describe simultaneous jumps in the log-price and variance, and
+their joint distribution is assumed to be
 \[
   J^V\sim\exp(\mu_v),
   \qquad
   J^S\mid J^V=y\sim
-  N(\mu_s+\rho_j y,\sigma^2),
+  N(\mu_s+\rho_j y,\sigma^2).
 \]
-where $\mu_v>0$, $\sigma\geq 0$, and $\mu_s,\rho_j\in\mathbb{R}$.
+With $\mu_v>0$, $\sigma\geq 0$, and $\mu_s,\rho_j\in\mathbb{R}$.
 
 Since the model is specified under the risk-neutral measure, the discounted stock price must satisfy
-the martingale condition. This imposes the following restriction on the expected jump size, whose
-proof is in Appendix \ref{app:proof-mg-cond}
+the martingale condition. This imposes the following restriction on the expected jump size:
 \begin{proposition}
 \label{prop:svjj-mg-cond}
-The martingale condition on the discounted stock price $M_t=\ee^{-(r-q)t}S_t$. implies,
+The martingale condition on the discounted stock price $M_t=\ee^{-(r-q)t}S_t$ implies,
 \[ 
 \overline{\mu} = \frac{\ee^{\mu_s + \frac{1}{2} \sigma^2 }}{1-\rho_j \mu_v} -1
 .\]
 \end{proposition}
-
+\begin{proof}
+  By the Itô product rule, the dynamics of $M_t$ are:
+  \[
+    \frac{\d M_t}{M_{t-}} = -\overline{\mu}\lambda\d t +\sqrt{V_t}\d B_t +(\ee^{J^S}-1)\d N_t.
+  \]
+  Since the jumps are driven by a marked Poisson process, their expected contribution to the drift
+  per unit of time is, the expected contribution from the jumps per unit of time, i.e.
+  $\lambda\E[\ee^{J^S}-1]\d t$. The drift of $M_t$ is therefore $\lambda(
+  \mathbb{E}[\ee^{J^S}-1]-\overline{\mu})\d t.$ Under $\Q$ the discounted stock price is a
+  martingale, hence the martingale condition implies
+  \[ 
+    \overline{\mu}=\mathbb{E}[\ee^{J^S}-1].
+  \]
+  Using the conditional distribution of $J^S$, we obtain
+  \[
+    \mathbb{E}[\ee^{J^S}]
+    =\mathbb{E}\left[ \mathbb{E}[\ee^{J^S}\mid J^V] \right]
+    =\ee^{\mu_s+\frac{1}{2}\sigma^2} \mathbb{E}[\ee^{\rho_jJ^V}]
+    =\frac{\ee^{\mu_s+\frac{1}{2}\sigma^2}} {1-\rho_j\mu_v},
+  \]
+  where the last equality uses the moment generating function of $J^{V} \sim \exp(\mu_v)$.
+  Subtracting one gives the stated result.
+\qed
+\end{proof}
 \begin{remark}[Removing correlation of the Brownian motions]
   Let $Y_t=\log S_t$ denote the log-price. Applying Itô's formula for jump-diffusions gives
   \begin{align}
@@ -73,9 +93,8 @@ The martingale condition on the discounted stock price $M_t=\ee^{-(r-q)t}S_t$. i
   Brownian motion with independent components, and $Z_t$ denotes the cumulative jump process.
 \end{remark}
 In the following, we use the representation in \eqref{eq:svjj-standard} as the standard
-specification of the SVJJ model. Comparing the dynamics with the general affine jump-diffusion
-specification introduced in \Cref{ch:affine} and \parencite{Duffie2000}, we can identify the
-corresponding affine coefficients.
+specification of the SVJJ model. Comparing the dynamics with the general AJD specification
+introduced in \Cref{ch:affine}, we can identify the corresponding affine coefficients.
 
 In particular, the drift is affine in the state variable \(X_t=(Y_t,V_t)^\top\), with
 \[
@@ -135,34 +154,29 @@ whose proof is in Appendix \ref{app:proof-jump-trans}.
   \label{eq:svjj-jump-trans}
   .\end{equation}
 \end{lemma}
-
-We can now apply the affine transform result from \Cref{th:ajd-cf-sol}. If the characteristic $\chi
-= (K,H,l,\theta,\rho)$ are well-behaved, the extended characteristic function admits the
-exponential-affine representation
-
-Assuming we have a parameters such that the characteristic $\chi=(K, H, l, \theta, \rho)$ is
+Assuming we have parameters such that the characteristic $\chi=(K, H, l, \theta, \rho)$ is
 well-behaved, \Cref{th:ajd-cf-sol} implies that the extended characteristic function of the SVJJ
 model is:
 \[ 
     \psi^{\chi}(u, x, t, T) = \ee^{\alpha(t) + \beta(t) \cdot x}
-.\]
-where $\alpha$ and $\beta$ solve the corresponding complex-valued Riccati ODEs, subject to
+,\]
+where $\alpha$ and $\beta$ solve the corresponding complex-valued ODEs, subject to
 $\alpha(T)=0,$ and $ \beta(T)=u$.
 
-The first Riccati equation is particularly simple:
+The first ODE is particularly simple:
 \[
 \frac{\partial\beta_1}{\partial t}(t)=0,
 \qquad
 \beta_1(T)=u_1.
 \]
-Hence, $\beta_1(t)=u_1$ for all $t \in[0,T]$. The remaning Riccatti equations are:
+Hence, $\beta_1(t)=u_1$ for all $t \in[0,T]$. The remaining ODEs are:
   \begin{align*} 
     \frac{\partial \beta_2}{\partial t} (t) &= \frac{1}{2} \beta_1(t) + \kappa_v \beta_2(t) -
     \frac{1}{2} (\beta_1(t)^2  + 2\beta_1(t) \beta_2(t) \rho \sigma_v + \beta_2(t)^2  \sigma_v^2 )  \\  
     \frac{\partial \alpha}{\partial t} (t) &= r - (r-1-\lambda \overline{\mu}\beta_1(t)  - \kappa_v
     \overline{\mu}\beta_2(t) - \lambda(\theta(\beta(t) -1))
   ,\end{align*}
-\parencite{Duffie2000} shows that these ODE's have a closed form solution. In particular, if we
+\parencite{Duffie2000} shows that these ODEs have a closed form solution. In particular, if we
 define: 
 \begin{align*}
 a & =\ii u+u^2, \quad b=\sigma_v \rho \ii u-\kappa_v \quad 
@@ -173,7 +187,7 @@ A_0(u, t, T) & =-\kappa_v \overline{v}\left[\frac{\gamma+b}{\sigma_v^2}(T-t)+\fr
 \left(1-\frac{\gamma+b}{2 \gamma}\left(1-\ee^{-\gamma(T-t)}\right)\right)\right] \\
 f(u, t, T) & =\ee^{\mu_{s} \ii u-\frac{1}{2} \sigma^2 u^2} \d(t, T) .
 \end{align*}
-The characteristic function of the SVJJ model is: 
+Then the characteristic function of the SVJJ model is: 
 \[
 \Phi^{\text{SVJJ}}(u, t, T)=\ee^{\ii u Y_t} e^{A(u, t, T)+B(u, t, T) V_t},
 \]
@@ -182,10 +196,10 @@ where
 & A(u, t, T)=A_0(u, t, T)-\lambda(T-t)(1+\bar{\mu} \ii u)+\lambda f(u, t, T) + \ii u(r-q)(T-t)\\
 & B(u, t, T)=-\frac{a\left(1-\ee^{-\gamma(T-t)}\right)}{2 \gamma-(\gamma+b)\left(1-\ee^{-\gamma(T-t)}\right)} .
 \end{align*}
-Having a closed form solution to the Ricatti equations system is generally the exception, in most
+Having a closed form solution to the ODEs is generally the exception, in most
 cases one would have to approximate a solution to the boundary value problem with some form of
 numerical software. In the following chapter we will explore the performance of the SVJJ model in
-comparison to a baseline Heston model.
+comparison to the SVJ and Heston models.
 
 
 
