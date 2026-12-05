@@ -1,11 +1,12 @@
 import numpy as np
 import pandas as pd
+from scipy.optimize import minimize
+
 from option_pricing import (
     calculate_implied_volatility,
     implied_call_price,
     implied_put_price,
 )
-from scipy.optimize import minimize
 
 FILE_PATH = "Data20191113.xlsx"
 
@@ -207,7 +208,8 @@ def remove_arbitrage_violations(
     n_itm_removed = n_before_itm - len(df)
 
     # ---------------------------------------------------------
-    # 2. Convert puts to calls via parity: C = P + S e^{-qT} - K e^{-rT} and take the average mid of duplicates
+    # 2. Convert puts to calls via parity:
+    # C = P + S e^{-qT} - K e^{-rT} and take the average mid of duplicates
     # ---------------------------------------------------------
 
     n_converted = 0

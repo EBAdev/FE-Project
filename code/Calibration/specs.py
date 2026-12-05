@@ -53,8 +53,6 @@ class ModelSpec:
 # ---------------------------------------------------------
 # Heston
 # ---------------------------------------------------------
-
-
 def heston_checks(p):
     feller = 2 * p["kappa"] * p["theta"] / p["sigma"] ** 2
     status = (
@@ -88,8 +86,6 @@ HESTON = ModelSpec(
 # ---------------------------------------------------------
 # SVJJ
 # ---------------------------------------------------------
-
-
 def svjj_checks(p):
     """
     Assumes dV = kappa_v (vbar - V) dt + sigma_v sqrt(V) dW, jumps at intensity
@@ -140,11 +136,10 @@ SVJJ = ModelSpec(
     structural_checks=svjj_checks,
 )
 
+
 # ---------------------------------------------------------
 # SVJ
 # ---------------------------------------------------------
-
-
 def svj_checks(p):
     """
     Assumes dV = kappa_v (vbar - V) dt + sigma_v sqrt(V) dW, jumps at intensity

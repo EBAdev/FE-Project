@@ -20,11 +20,13 @@ import argparse
 
 import numpy as np
 import pandas as pd
+from scipy.optimize import least_squares
+from scipy.special import ndtr
+
 from Calibration.specs import SPECS
 from data_handler import load_data
 from Fourier import PRICERS
-from scipy.optimize import least_squares
-from scipy.special import ndtr
+from option_pricing import BS_price, BS_vega, implied_volatility
 
 # ---------------------------------------------------------
 # Calibration defaults
@@ -47,59 +49,15 @@ OBJECTIVES = {
     "sse": ("price units", 1.0),
 }
 
-# One-off calibration settings. Override these from the command line if needed.
+# Calibration defaults.
 N_STARTS = 20
 MAX_NFEV = 500
 SEED = 42
-
-# ---------------------------------------------------------
-# Black-Scholes helpers (vectorised)
-# ---------------------------------------------------------
-
-
-def bs_price(S, K, tau, r, q, vol, is_call):
-    sq = vol * np.sqrt(tau)
-    d1 = (np.log(S / K) + (r - q + 0.5 * vol**2) * tau) / sq
-    d2 = d1 - sq
-    disc_q = S * np.exp(-q * tau)
-    disc_r = K * np.exp(-r * tau)
-    call = disc_q * ndtr(d1) - disc_r * ndtr(d2)
-    put = disc_r * ndtr(-d2) - disc_q * ndtr(-d1)
-    return np.where(is_call, call, put)
-
-
-def bs_vega(S, K, tau, r, q, vol):
-    sq = vol * np.sqrt(tau)
-    d1 = (np.log(S / K) + (r - q + 0.5 * vol**2) * tau) / sq
-    return (
-        S * np.exp(-q * tau) * np.exp(-0.5 * d1**2) / np.sqrt(2 * np.pi) * np.sqrt(tau)
-    )
-
-
-def implied_vol(price, S, K, tau, r, q, is_call, lo=1e-4, hi=5.0, n_iter=80):
-    """Vectorised bisection. Returns (iv, valid_mask)."""
-    price = np.asarray(price, dtype=float)
-    a = np.full_like(price, lo)
-    b = np.full_like(price, hi)
-
-    p_lo = bs_price(S, K, tau, r, q, a, is_call)
-    p_hi = bs_price(S, K, tau, r, q, b, is_call)
-    valid = np.isfinite(price) & (price > p_lo) & (price < p_hi)
-
-    for _ in range(n_iter):
-        m = 0.5 * (a + b)
-        too_high = bs_price(S, K, tau, r, q, m, is_call) > price
-        b = np.where(too_high, m, b)
-        a = np.where(too_high, a, m)
-
-    return 0.5 * (a + b), valid
 
 
 # ---------------------------------------------------------
 # Problem set-up
 # ---------------------------------------------------------
-
-
 def build_groups(market_data, r_by_maturity):
     """Group the options by maturity, since the characteristic function is the same for all strikes."""
     exdates = pd.to_datetime(market_data["exdate"]).to_numpy()
@@ -165,7 +123,7 @@ def prepare_problem(
     else:
         spread = np.full(len(df), np.nan)
 
-    iv, valid = implied_vol(mid, S0, K, tau, r_opt, q, is_call)
+    iv, valid = implied_volatility(mid, S0, K, tau, r_opt, q, is_call)
     n_drop = int((~valid).sum())
     if n_drop:
         print(f"Dropping {n_drop} options whose mid has no Black-Scholes implied vol")
@@ -175,7 +133,7 @@ def prepare_problem(
         a[valid] for a in (r_opt, K, tau, is_call, mid, iv, spread)
     )
 
-    vega = bs_vega(S0, K, tau, r_opt, q, iv)
+    vega = BS_vega(S0, K, tau, r_opt, q, iv)
     weights, at_floor = compute_weights(objective, vega, spread, min_weight_frac)
 
     return {
@@ -233,8 +191,6 @@ def describe_problem(problem):
 # ---------------------------------------------------------
 # Pricing and residuals
 # ---------------------------------------------------------
-
-
 def price_options(params, problem):
     """Model prices in the original option order."""
     spec, S0, q = problem["spec"], problem["S0"], problem["q"]
@@ -272,8 +228,6 @@ def residuals(params, problem):
 # ---------------------------------------------------------
 # Optimisation
 # ---------------------------------------------------------
-
-
 def sample_starts(spec, initial_guess, n_starts, seed):
     """Sample starting points in the parameter space, including the initial guess."""
     rng = np.random.default_rng(seed)
@@ -369,11 +323,9 @@ def calibrate(
 # ---------------------------------------------------------
 # Diagnostics
 # ---------------------------------------------------------
-
-
 def iv_errors(x, problem):
     """Model-minus-market implied vol (NaN where the model price is not invertible)."""
-    model_iv, ok = implied_vol(
+    model_iv, ok = implied_volatility(
         price_options(x, problem),
         problem["S0"],
         problem["K"],
@@ -483,8 +435,6 @@ def flag_bounds(spec, x, tol=1e-3):
 # ---------------------------------------------------------
 # Main
 # ---------------------------------------------------------
-
-
 def main(
     model=MODEL,
     objective=OBJECTIVE,
