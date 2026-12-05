@@ -29,9 +29,6 @@ HESTON_CALIBRATION_PARAMETER_NAMES = list(HESTON_PARAMETER_NAMES) + ["V0"]
 
 METHOD = "lewis"
 NUM_STRIKES = 100
-# The calibrated SVJJ has a near-degenerate jump size (sigma ~ 0.003), so its
-# characteristic function decays slowly; the default u_max = 400 leaves visible
-# truncation ripples at short maturities.
 U_MAX = 4000.0
 
 
