@@ -21,12 +21,11 @@ import argparse
 import numpy as np
 import pandas as pd
 from scipy.optimize import least_squares
-from scipy.special import ndtr
 
 from Calibration.specs import SPECS
 from data_handler import load_data
 from Fourier import PRICERS
-from option_pricing import BS_price, BS_vega, implied_volatility
+from option_pricing import BS_vega, implied_volatility
 
 # ---------------------------------------------------------
 # Calibration defaults

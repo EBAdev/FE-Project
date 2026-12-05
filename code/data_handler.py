@@ -2,11 +2,7 @@ import numpy as np
 import pandas as pd
 from scipy.optimize import minimize
 
-from option_pricing import (
-    calculate_implied_volatility,
-    implied_call_price,
-    implied_put_price,
-)
+from option_pricing import implied_call_price, implied_put_price, implied_volatility
 
 FILE_PATH = "Data20191113.xlsx"
 
@@ -268,6 +264,7 @@ def remove_arbitrage_violations(
     n_shape_removed = n_mono_found = n_conv_found = 0
 
     # 4a. strike-wise conditions per maturity
+    n_maturity_removed = 0
     for ex in list(slices):
         g = slices[ex]
         T = g["time_to_maturity"].iloc[0]
@@ -435,14 +432,13 @@ def clean_data(df, price_underlying):
 def add_IV_column(df, price_underlying, r_by_maturity, q):
     df = df.copy()
     df["implied_volatility"] = df.apply(
-        lambda row: calculate_implied_volatility(
-            price_underlying,
+        lambda row: implied_volatility(
             row["Mid"],
+            price_underlying,
             row["Strike"],
             row["time_to_maturity"],
             r_by_maturity[row["exdate"]],
             q,
-            row["cp_flag"],
         ),
         axis=1,
     )

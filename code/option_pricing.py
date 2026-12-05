@@ -1,5 +1,4 @@
 import numpy as np
-from scipy.optimize import brentq
 from scipy.stats import norm
 
 
@@ -50,33 +49,6 @@ def BS_price(S, K, T, r, q, sigma, is_call):
     )
 
 
-def implied_volatility_call(price, S0, K, T, r, q):
-    """Calculate Black-Scholes implied volatility from a call price."""
-    intrinsic = max(S0 * np.exp(-q * T) - K * np.exp(-r * T), 0.0)
-    upper_bound = S0 * np.exp(-q * T)
-
-    if not np.isfinite(price):
-        return np.nan
-
-    if price < intrinsic - 1e-8 or price > upper_bound + 1e-8:
-        return np.nan
-
-    price = np.clip(price, intrinsic, upper_bound)
-
-    if price - intrinsic < 1e-10:
-        return 0.0
-
-    try:
-        return brentq(
-            lambda sigma: BS_call(S0, K, T, r, q, sigma) - price,
-            1e-6,
-            5.0,
-            xtol=1e-8,
-        )
-    except ValueError:
-        return np.nan
-
-
 def implied_volatility(
     price, S, K, T, r, q, is_call, lower_vol=1e-4, upper_vol=5.0, n_iter=80
 ):
@@ -112,17 +84,8 @@ def implied_volatility(
     return 0.5 * (lower + upper), valid
 
 
-def calculate_implied_volatility(
-    price_underlying, option_mid, strike, time_to_maturity, r, q, option_type
-):
+def calculate_implied_volatility(price, S, K, T, r, q):
     """Calculate implied volatility for an individual call or put."""
-    if option_type == "C":
-        call_price = option_mid
-    else:
-        call_price = implied_call_price(
-            price_underlying, option_mid, strike, time_to_maturity, r, q
-        )
-
-    return implied_volatility_call(
-        call_price, price_underlying, strike, time_to_maturity, r, q
+    return implied_volatility(
+        price, S, K, T, r, q, is_call=price > implied_put_price(S, price, K, T, r, q)
     )
