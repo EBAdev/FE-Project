@@ -1,6 +1,7 @@
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+
 from data_handler import load_data
 from Fourier import PRICERS
 from Models.Heston import PARAMETER_NAMES as HESTON_PARAMETER_NAMES

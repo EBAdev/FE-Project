@@ -1,11 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from option_pricing import (
-    implied_call_price,
-    implied_put_price,
-    implied_volatility_call,
-)
+from option_pricing import implied_call_price, implied_put_price, implied_volatility
 
 
 def load_calibrated_parameters(file_path, parameter_names):
@@ -34,30 +30,17 @@ def calculate_market_iv(market_data, price_underlying, q, r_by_maturity):
 
     market_data = market_data.dropna(subset=["Mid"]).copy()
 
-    market_ivs = []
-
-    for _, row in market_data.iterrows():
-
-        exdate = pd.Timestamp(row["exdate"])
-        T = float(row["time_to_maturity"])
-        K = float(row["Strike"])
-        r = r_by_maturity[exdate]
-
-        price = float(row["Mid"])
-
-        if row["cp_flag"] == "P":
-            price = implied_call_price(price_underlying, P=price, K=K, T=T, r=r, q=q)
-
-        iv = implied_volatility_call(
-            price,
-            price_underlying,
-            K,
-            T,
-            r,
-            q,
-        )
-
-        market_ivs.append(iv)
+    r = market_data["exdate"].map(lambda d: r_by_maturity[pd.Timestamp(d)]).to_numpy(float)
+    iv, valid = implied_volatility(
+        market_data["Mid"].to_numpy(float),
+        price_underlying,
+        market_data["Strike"].to_numpy(float),
+        market_data["time_to_maturity"].to_numpy(float),
+        r,
+        q,
+        (market_data["cp_flag"] == "C").to_numpy(),
+    )
+    market_ivs = np.where(valid, iv, np.nan)
 
     market_data["implied_vol"] = market_ivs
 
@@ -71,28 +54,16 @@ def surface_iv_from_calls(call_prices, S0, strikes, T, r, q, min_price=1e-6):
     """
     Implied vols for a row of model call prices, robust to Fourier noise.
 
-    Out-of-the-money options are inverted (puts below the forward, calls above)
-    since deep ITM prices are dominated by intrinsic value. Points whose
-    time value is at the pricing noise level are returned as NaN.
+    Out-of-the-money options are inverted (puts below the underlying, calls above)
     """
-    ivs = np.full(len(strikes), np.nan)
-    forward = S0 * np.exp((r - q) * T)
+    prices = np.asarray(call_prices, dtype=float)
+    strikes = np.asarray(strikes, dtype=float)
 
-    for j, K in enumerate(strikes):
-        price = call_prices[j]
-        if not np.isfinite(price):
-            continue
+    # Put-call parity for the OTM-put side, then back to a call price.
+    puts = implied_put_price(S0, prices, strikes, T, r, q)
+    prices = np.where(strikes < S0, implied_call_price(S0, puts, strikes, T, r, q), prices)
+    ok = np.isfinite(prices) & (np.where(strikes < S0, puts, prices) >= min_price)
 
-        if K < forward:
-            put = implied_put_price(S0, price, K, T, r, q)
-            if put < min_price:
-                continue
-            price = implied_call_price(S0, put, K, T, r, q)
-        elif price < min_price:
-            continue
+    iv, valid = implied_volatility(prices, S0, strikes, T, r, q, is_call=True)
 
-        iv = implied_volatility_call(price, S0, K, T, r, q)
-        if np.isfinite(iv) and iv > 1e-4:
-            ivs[j] = iv
-
-    return ivs
+    return np.where(ok & valid & (iv > 1e-4), iv, np.nan)
